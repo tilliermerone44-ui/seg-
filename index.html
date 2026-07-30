@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon App de Muscu</title>
+    <style>
+        /* --- LE DESIGN (CSS) --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        #app-container {
+            background-color: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            min-height: 500px;
+            position: relative;
+        }
+        h1 {
+            font-size: 24px;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        /* Style des cartes de performance */
+        .workout-card {
+            background-color: #f9fafb;
+            border-left: 5px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .workout-title { font-weight: bold; font-size: 18px; color: #111827; }
+        .workout-date { font-size: 12px; color: #6b7280; margin-bottom: 5px; }
+        .workout-stats { font-size: 14px; color: #374151; }
+        
+        /* Style des boutons et formulaires */
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #374151;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        /* Masquer le formulaire par défaut */
+        #form-screen { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="home-screen">
+            <h1>🔥 Mes derniers records</h1>
+            
+            <div id="workout-list">
+                </div>
+
+            <button class="btn-primary" onclick="showForm()">+ NOUVELLE SÉANCE</button>
+        </div>
+
+        <div id="form-screen">
+            <h1>Nouvelle Séance</h1>
+            
+            <div class="form-group">
+                <label>Exercice :</label>
+                <select id="exercise">
+                    <option value="Développé Couché">Développé Couché</option>
+                    <option value="Squat">Squat</option>
+                    <option value="Tractions">Tractions</option>
+                    <option value="Soulevé de terre">Soulevé de terre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Séries :</label>
+                <input type="number" id="sets" placeholder="ex: 4" min="1">
+            </div>
+
+            <div class="form-group">
+                <label>Répétitions :</label>
+                <input type="number" id="reps" placeholder="ex: 10" min="1">
+            </div>
+
+            <div class="form-group">
+                <label>Poids (kg) :</label>
+                <input type="number" id="weight" placeholder="ex: 80" min="0">
+            </div>
+
+            <button class="btn-primary" onclick="saveWorkout()">VALIDER</button>
+            <button class="btn-secondary" onclick="showHome()">Annuler</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- LE MOTEUR DE L'APPLICATION (JavaScript) --- */
+        
+        // 1. Charger les données sauvegardées dans la mémoire
+        let workouts = JSON.parse(localStorage.getItem('myWorkouts')) || [];
+
+        // 2. Fonction pour afficher l'écran d'accueil et masquer le formulaire
+        function showHome() {
+            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('form-screen').style.display = 'none';
+            renderWorkouts(); // On met à jour la liste
+        }
+
+        // 3. Fonction pour afficher le formulaire
+        function showForm() {
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('form-screen').style.display = 'block';
+            
+            // Vider les champs
+            document.getElementById('sets').value = '';
+            document.getElementById('reps').value = '';
+            document.getElementById('weight').value = '';
+        }
+
+        // 4. Fonction pour sauvegarder la séance
+        function saveWorkout() {
+            const exercise = document.getElementById('exercise').value;
+            const sets = document.getElementById('sets').value;
+            const reps = document.getElementById('reps').value;
+            const weight = document.getElementById('weight').value;
+
+            if(!sets || !reps || !weight) {
+                alert("Remplis tous les champs !");
+                return;
+            }
+
+            // Créer la nouvelle séance avec la date d'aujourd'hui
+            const newWorkout = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                exercise: exercise,
+                sets: sets,
+                reps: reps,
+                weight: weight
+            };
+
+            // Ajouter à la liste et sauvegarder
+            workouts.unshift(newWorkout); // Ajoute au début de la liste
+            localStorage.setItem('myWorkouts', JSON.stringify(workouts));
+
+            // Retourner à l'accueil
+            showHome();
+        }
+
+        // 5. Fonction pour afficher les performances de la semaine
+        function renderWorkouts() {
+            const listContainer = document.getElementById('workout-list');
+            listContainer.innerHTML = ''; // On vide la liste avant de la remplir
+            
+            const now = new Date();
+            const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+            
+            // Filtrer pour ne garder que les 7 derniers jours
+            const recentWorkouts = workouts.filter(w => new Date(w.date) >= sevenDaysAgo);
+
+            if (recentWorkouts.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; color:#6b7280;">Aucune séance ces 7 derniers jours. Va pousser !</p>';
+                return;
+            }
+
+            // Créer les cartes pour chaque séance
+            recentWorkouts.forEach(w => {
+                const dateObj = new Date(w.date);
+                const dateText = dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+                const card = document.createElement('div');
+                card.className = 'workout-card';
+                card.innerHTML = `
+                    <div class="workout-title">${w.exercise}</div>
+                    <div class="workout-date">${dateText}</div>
+                    <div class="workout-stats">Objectif : <strong>${w.sets} séries de ${w.reps} reps à ${w.weight} kg</strong></div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        // Lancer l'application au démarrage
+        showHome();
+    </script>
+</body>
+</html>
